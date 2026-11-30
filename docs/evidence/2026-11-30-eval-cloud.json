@@ -1,0 +1,1285 @@
+{
+ "battery": "realword-eval-v1-2026-11-30",
+ "generatedAt": "2026-11-30T11:26:34.318Z",
+ "page": "https://buildhybridai-2026-app.web.app/eval?v=2",
+ "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+ "nanoAvailability": "unavailable",
+ "cloudModel": "gemini-3.5-flash-lite",
+ "remoteConfigSource": "remote",
+ "appCheck": "reCAPTCHA Enterprise",
+ "method": {
+  "pipeline": "prefilter (confusables + SCOWL-50 wordlist) -> checkUnit (production prompt, responseConstraint/responseSchema) -> verify()",
+  "unit": "one sentence per request for every model configuration",
+  "personalDictionary": [
+   "maya",
+   "jo",
+   "patel",
+   "ahmed"
+  ],
+  "demoPackRules": [
+   "Writes -shun for -tion endings (medicashun -> medication)",
+   "Swaps form and from (form -> from)",
+   "Mixes up quite and quiet (quite -> quiet)",
+   "Confuses there and their (there -> their)",
+   "Drops silent or doubled letters (wensday -> wednesday, aproved -> approved)",
+   "Spells words the way they sound (nolij -> knowledge)"
+  ],
+  "notes": [
+   "detected = the seeded word was flagged; correctFix = flagged and the suggestion is the intended word",
+   "falsePositivesOnClean = flags on the 10 clean sentences; extraFlagsOnErrorItems = flags on other words in error sentences",
+   "spellcheck_proxy flags every word outside the wordlist; it has no suggestions, so correctFix is always false",
+   "sentences with no pre-filter candidates make no model call (route \"code\")",
+   "P02 (medicashun) also appears as an example in the demo pack",
+   "latency is per successful model attempt; waits for the client rate limit (12/min) and HTTP 429 back-off are excluded and counted in http429Retries"
+  ]
+ },
+ "battery_items": [
+  {
+   "id": "R01",
+   "kind": "real-word",
+   "sentence": "Please fill in the from before the meeting.",
+   "wrong": "from",
+   "right": "form"
+  },
+  {
+   "id": "R02",
+   "kind": "real-word",
+   "sentence": "The ward was very quite last night.",
+   "wrong": "quite",
+   "right": "quiet"
+  },
+  {
+   "id": "R03",
+   "kind": "real-word",
+   "sentence": "I don't no if the pharmacy has called back.",
+   "wrong": "no",
+   "right": "know"
+  },
+  {
+   "id": "R04",
+   "kind": "real-word",
+   "sentence": "The family left there coats in the office.",
+   "wrong": "there",
+   "right": "their"
+  },
+  {
+   "id": "R05",
+   "kind": "real-word",
+   "sentence": "We need the forms buy the end of the week.",
+   "wrong": "buy",
+   "right": "by"
+  },
+  {
+   "id": "R06",
+   "kind": "real-word",
+   "sentence": "Can you check weather the doctor has signed it?",
+   "wrong": "weather",
+   "right": "whether"
+  },
+  {
+   "id": "R07",
+   "kind": "real-word",
+   "sentence": "Please turn of the heater in room six.",
+   "wrong": "of",
+   "right": "off"
+  },
+  {
+   "id": "R08",
+   "kind": "real-word",
+   "sentence": "The new rota is better then the old one.",
+   "wrong": "then",
+   "right": "than"
+  },
+  {
+   "id": "R09",
+   "kind": "real-word",
+   "sentence": "Mrs Ahmed is worried she will loose her room.",
+   "wrong": "loose",
+   "right": "lose"
+  },
+  {
+   "id": "R10",
+   "kind": "real-word",
+   "sentence": "The change will effect the night shift.",
+   "wrong": "effect",
+   "right": "affect"
+  },
+  {
+   "id": "R11",
+   "kind": "real-word",
+   "sentence": "Its important that we call the family today.",
+   "wrong": "Its",
+   "right": "it's"
+  },
+  {
+   "id": "R12",
+   "kind": "real-word",
+   "sentence": "I will right the incident report tonight.",
+   "wrong": "right",
+   "right": "write"
+  },
+  {
+   "id": "P01",
+   "kind": "phonetic",
+   "sentence": "The new stashun rota starts on Monday.",
+   "wrong": "stashun",
+   "right": "station"
+  },
+  {
+   "id": "P02",
+   "kind": "phonetic",
+   "sentence": "Mr Patel needs his medicashun at eight.",
+   "wrong": "medicashun",
+   "right": "medication"
+  },
+  {
+   "id": "P03",
+   "kind": "phonetic",
+   "sentence": "We had a meeting about the new polisy.",
+   "wrong": "polisy",
+   "right": "policy"
+  },
+  {
+   "id": "P04",
+   "kind": "phonetic",
+   "sentence": "Please send the discharge informashun to the GP.",
+   "wrong": "informashun",
+   "right": "information"
+  },
+  {
+   "id": "P05",
+   "kind": "phonetic",
+   "sentence": "The famly asked about visiting hours.",
+   "wrong": "famly",
+   "right": "family"
+  },
+  {
+   "id": "P06",
+   "kind": "phonetic",
+   "sentence": "She has an apointment with the dentist on Friday.",
+   "wrong": "apointment",
+   "right": "appointment"
+  },
+  {
+   "id": "P07",
+   "kind": "phonetic",
+   "sentence": "I will be in the offis until five.",
+   "wrong": "offis",
+   "right": "office"
+  },
+  {
+   "id": "P08",
+   "kind": "phonetic",
+   "sentence": "We need more staf on the weekend shift.",
+   "wrong": "staf",
+   "right": "staff"
+  },
+  {
+   "id": "C01",
+   "kind": "clean",
+   "sentence": "Hi Jo, here is the handover for the weekend."
+  },
+  {
+   "id": "C02",
+   "kind": "clean",
+   "sentence": "The ward was calm and quiet overnight."
+  },
+  {
+   "id": "C03",
+   "kind": "clean",
+   "sentence": "Please let me know if you need anything else."
+  },
+  {
+   "id": "C04",
+   "kind": "clean",
+   "sentence": "Mr Patel had his medication at eight this morning."
+  },
+  {
+   "id": "C05",
+   "kind": "clean",
+   "sentence": "The family will visit on Saturday afternoon."
+  },
+  {
+   "id": "C06",
+   "kind": "clean",
+   "sentence": "I have sent the form to the pharmacy."
+  },
+  {
+   "id": "C07",
+   "kind": "clean",
+   "sentence": "Their daughter called to ask about the discharge plan."
+  },
+  {
+   "id": "C08",
+   "kind": "clean",
+   "sentence": "There is a staff meeting at two on Monday."
+  },
+  {
+   "id": "C09",
+   "kind": "clean",
+   "sentence": "We were short of staff on the night shift."
+  },
+  {
+   "id": "C10",
+   "kind": "clean",
+   "sentence": "Thanks for covering my shift last week."
+  }
+ ],
+ "results": [
+  {
+   "config": "spellcheck_proxy",
+   "label": "(a) Ordinary spellcheck proxy: non-words only (wordlist)",
+   "status": "done",
+   "items": [
+    {
+     "id": "R01",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R02",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R03",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R04",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R05",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R06",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R07",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R08",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R09",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R10",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R11",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "R12",
+     "kind": "real-word",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": false,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "P01",
+     "kind": "phonetic",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [
+      {
+       "wrong": "stashun",
+       "suggestion": null
+      }
+     ],
+     "rejectedByCode": 0,
+     "detected": true,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "P02",
+     "kind": "phonetic",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [
+      {
+       "wrong": "medicashun",
+       "suggestion": null
+      }
+     ],
+     "rejectedByCode": 0,
+     "detected": true,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "P03",
+     "kind": "phonetic",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [
+      {
+       "wrong": "polisy",
+       "suggestion": null
+      }
+     ],
+     "rejectedByCode": 0,
+     "detected": true,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "P04",
+     "kind": "phonetic",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [
+      {
+       "wrong": "informashun",
+       "suggestion": null
+      }
+     ],
+     "rejectedByCode": 0,
+     "detected": true,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "P05",
+     "kind": "phonetic",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [
+      {
+       "wrong": "famly",
+       "suggestion": null
+      }
+     ],
+     "rejectedByCode": 0,
+     "detected": true,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "P06",
+     "kind": "phonetic",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [
+      {
+       "wrong": "apointment",
+       "suggestion": null
+      }
+     ],
+     "rejectedByCode": 0,
+     "detected": true,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "P07",
+     "kind": "phonetic",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [
+      {
+       "wrong": "offis",
+       "suggestion": null
+      }
+     ],
+     "rejectedByCode": 0,
+     "detected": true,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "P08",
+     "kind": "phonetic",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [
+      {
+       "wrong": "staf",
+       "suggestion": null
+      }
+     ],
+     "rejectedByCode": 0,
+     "detected": true,
+     "correctFix": false,
+     "falsePositives": 0
+    },
+    {
+     "id": "C01",
+     "kind": "clean",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C02",
+     "kind": "clean",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C03",
+     "kind": "clean",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C04",
+     "kind": "clean",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C05",
+     "kind": "clean",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C06",
+     "kind": "clean",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C07",
+     "kind": "clean",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C08",
+     "kind": "clean",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C09",
+     "kind": "clean",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C10",
+     "kind": "clean",
+     "route": "code",
+     "ms": 0,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    }
+   ],
+   "summary": {
+    "errorItems": 20,
+    "detected": 8,
+    "detectedRealWord": 0,
+    "detectedPhonetic": 8,
+    "correctFix": 0,
+    "recall": 0.4,
+    "correctFixRate": 0,
+    "cleanItems": 10,
+    "cleanSentencesWithFalsePositive": 0,
+    "falsePositivesOnClean": 0,
+    "extraFlagsOnErrorItems": 0,
+    "modelCalls": 0,
+    "medianLatencyMs": null,
+    "routes": {
+     "code": 30
+    },
+    "rejectedByCode": 0
+   }
+  },
+  {
+   "config": "device_no_pack",
+   "label": "(b) RealWord on-device, no pack",
+   "status": "skipped",
+   "items": [],
+   "skipReason": "Gemini Nano not available in this browser (LanguageModel availability: unavailable)."
+  },
+  {
+   "config": "device_with_pack",
+   "label": "(c) RealWord on-device, fixed demo pack",
+   "status": "skipped",
+   "items": [],
+   "skipReason": "Gemini Nano not available in this browser (LanguageModel availability: unavailable)."
+  },
+  {
+   "config": "cloud",
+   "label": "(d) RealWord cloud (ONLY_IN_CLOUD)",
+   "status": "done",
+   "items": [
+    {
+     "id": "R01",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 1859,
+     "candidates": [
+      "from"
+     ],
+     "flags": [
+      {
+       "wrong": "from",
+       "suggestion": "form",
+       "why": "form = a paper you fill in"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R02",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 7957,
+     "candidates": [
+      "quite"
+     ],
+     "flags": [
+      {
+       "wrong": "quite",
+       "suggestion": "quiet",
+       "why": "quiet = no noise"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R03",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 10496,
+     "candidates": [
+      "no"
+     ],
+     "flags": [
+      {
+       "wrong": "no",
+       "suggestion": "know",
+       "why": "know = have it in your head"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R04",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 8825,
+     "candidates": [
+      "there"
+     ],
+     "flags": [
+      {
+       "wrong": "there",
+       "suggestion": "their",
+       "why": "their = belongs to them"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R05",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 2039,
+     "candidates": [
+      "buy",
+      "of",
+      "week"
+     ],
+     "flags": [
+      {
+       "wrong": "buy",
+       "suggestion": "by",
+       "why": "by = next to, or done by"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R06",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 4598,
+     "candidates": [
+      "you",
+      "weather"
+     ],
+     "flags": [
+      {
+       "wrong": "weather",
+       "suggestion": "whether",
+       "why": "whether = if"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R07",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 1875,
+     "candidates": [
+      "of"
+     ],
+     "flags": [
+      {
+       "wrong": "of",
+       "suggestion": "off",
+       "why": "off = not on"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R08",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 2431,
+     "candidates": [
+      "new",
+      "then",
+      "one"
+     ],
+     "flags": [
+      {
+       "wrong": "then",
+       "suggestion": "than",
+       "why": "than = used to compare"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R09",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 1688,
+     "candidates": [
+      "loose"
+     ],
+     "flags": [
+      {
+       "wrong": "loose",
+       "suggestion": "lose",
+       "why": "lose = cannot find, or not win"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R10",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 9412,
+     "candidates": [
+      "effect",
+      "shift"
+     ],
+     "flags": [
+      {
+       "wrong": "effect",
+       "suggestion": "affect",
+       "why": "affect = to change something"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R11",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 1511,
+     "candidates": [
+      "Its"
+     ],
+     "flags": [
+      {
+       "wrong": "Its",
+       "suggestion": "it's",
+       "why": "it's = it is"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "R12",
+     "kind": "real-word",
+     "route": "in_cloud",
+     "ms": 1174,
+     "candidates": [
+      "right"
+     ],
+     "flags": [
+      {
+       "wrong": "right",
+       "suggestion": "write",
+       "why": "write = put words on paper"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "P01",
+     "kind": "phonetic",
+     "route": "in_cloud",
+     "ms": 1297,
+     "candidates": [
+      "new",
+      "stashun"
+     ],
+     "flags": [
+      {
+       "wrong": "stashun",
+       "suggestion": "station",
+       "why": "station is the correct spelling"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "P02",
+     "kind": "phonetic",
+     "route": "in_cloud",
+     "ms": 2831,
+     "candidates": [
+      "medicashun",
+      "eight"
+     ],
+     "flags": [
+      {
+       "wrong": "medicashun",
+       "suggestion": "medication",
+       "why": "correct spelling is medication"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "P03",
+     "kind": "phonetic",
+     "route": "in_cloud",
+     "ms": 1653,
+     "candidates": [
+      "new",
+      "polisy"
+     ],
+     "flags": [
+      {
+       "wrong": "polisy",
+       "suggestion": "policy",
+       "why": "correct spelling of policy"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "P04",
+     "kind": "phonetic",
+     "route": "in_cloud",
+     "ms": 1185,
+     "candidates": [
+      "informashun",
+      "to"
+     ],
+     "flags": [
+      {
+       "wrong": "informashun",
+       "suggestion": "information",
+       "why": "correct spelling of information"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "P05",
+     "kind": "phonetic",
+     "route": "in_cloud",
+     "ms": 6194,
+     "candidates": [
+      "famly"
+     ],
+     "flags": [
+      {
+       "wrong": "famly",
+       "suggestion": "family",
+       "why": "correct spelling is family"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "P06",
+     "kind": "phonetic",
+     "route": "in_cloud",
+     "ms": 1367,
+     "candidates": [
+      "apointment"
+     ],
+     "flags": [
+      {
+       "wrong": "apointment",
+       "suggestion": "appointment",
+       "why": "spelled with two ps"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "P07",
+     "kind": "phonetic",
+     "route": "in_cloud",
+     "ms": 1542,
+     "candidates": [
+      "offis"
+     ],
+     "flags": [
+      {
+       "wrong": "offis",
+       "suggestion": "office",
+       "why": "correct spelling of office"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "P08",
+     "kind": "phonetic",
+     "route": "in_cloud",
+     "ms": 1970,
+     "candidates": [
+      "staf",
+      "shift"
+     ],
+     "flags": [
+      {
+       "wrong": "staf",
+       "suggestion": "staff",
+       "why": "correct spelling requires double f"
+      }
+     ],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": true,
+     "correctFix": true,
+     "falsePositives": 0
+    },
+    {
+     "id": "C01",
+     "kind": "clean",
+     "route": "in_cloud",
+     "ms": 6288,
+     "candidates": [
+      "here"
+     ],
+     "flags": [],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C02",
+     "kind": "clean",
+     "route": "in_cloud",
+     "ms": 1230,
+     "candidates": [
+      "quiet"
+     ],
+     "flags": [],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C03",
+     "kind": "clean",
+     "route": "in_cloud",
+     "ms": 5111,
+     "candidates": [
+      "know",
+      "you"
+     ],
+     "flags": [],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C04",
+     "kind": "clean",
+     "route": "in_cloud",
+     "ms": 1295,
+     "candidates": [
+      "eight",
+      "morning"
+     ],
+     "flags": [],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C05",
+     "kind": "clean",
+     "route": "code",
+     "ms": null,
+     "candidates": [],
+     "flags": [],
+     "rejectedByCode": 0,
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C06",
+     "kind": "clean",
+     "route": "in_cloud",
+     "ms": 1170,
+     "candidates": [
+      "sent",
+      "form",
+      "to"
+     ],
+     "flags": [],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C07",
+     "kind": "clean",
+     "route": "in_cloud",
+     "ms": 1233,
+     "candidates": [
+      "Their",
+      "to"
+     ],
+     "flags": [],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C08",
+     "kind": "clean",
+     "route": "in_cloud",
+     "ms": 1163,
+     "candidates": [
+      "There",
+      "two"
+     ],
+     "flags": [],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C09",
+     "kind": "clean",
+     "route": "in_cloud",
+     "ms": 1357,
+     "candidates": [
+      "were",
+      "of",
+      "shift"
+     ],
+     "flags": [],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    },
+    {
+     "id": "C10",
+     "kind": "clean",
+     "route": "in_cloud",
+     "ms": 1476,
+     "candidates": [
+      "shift",
+      "week"
+     ],
+     "flags": [],
+     "rejectedByCode": 0,
+     "reason": "no on-device AI: paragraph sent with consent",
+     "detected": null,
+     "correctFix": null,
+     "falsePositives": 0
+    }
+   ],
+   "summary": {
+    "errorItems": 20,
+    "detected": 20,
+    "detectedRealWord": 12,
+    "detectedPhonetic": 8,
+    "correctFix": 20,
+    "recall": 1,
+    "correctFixRate": 1,
+    "cleanItems": 10,
+    "cleanSentencesWithFalsePositive": 0,
+    "falsePositivesOnClean": 0,
+    "extraFlagsOnErrorItems": 0,
+    "modelCalls": 29,
+    "medianLatencyMs": 1688,
+    "routes": {
+     "in_cloud": 29,
+     "code": 1
+    },
+    "rejectedByCode": 0,
+    "http429Retries": 1
+   }
+  }
+ ]
+}

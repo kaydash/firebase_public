@@ -1,0 +1,24 @@
+{
+  "parameters": {
+    "cloud_model": {
+      "defaultValue": { "value": "gemini-3.5-flash-lite" },
+      "valueType": "STRING",
+      "description": "Cloud fallback model name for Firebase AI Logic"
+    },
+    "fallback_rpm": {
+      "defaultValue": { "value": "12" },
+      "valueType": "NUMBER",
+      "description": "Max cloud fallback requests per minute per client"
+    },
+    "coach_enabled": {
+      "defaultValue": { "value": "true" },
+      "valueType": "BOOLEAN",
+      "description": "Enable coach feature"
+    },
+    "pack_max_tokens": {
+      "defaultValue": { "value": "600" },
+      "valueType": "NUMBER",
+      "description": "Max output tokens for pack generation"
+    }
+  }
+}

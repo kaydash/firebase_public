@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Gemini Nano probe</title>
+<style>body{font:15px system-ui;margin:24px;max-width:960px}button{font-size:15px;margin:4px 8px 4px 0;padding:8px 14px}pre{background:#111;color:#ddd;padding:12px;white-space:pre-wrap;min-height:120px}textarea{width:100%;height:90px}</style></head>
+<body>
+<h1>Gemini Nano probe</h1>
+<p>Status: <b id="status">-</b> <button id="check">Re-check</button></p>
+<p><button id="download">1. Download Gemini Nano</button> Progress: <b id="progress">-</b></p>
+<p><button id="runDevice">2. Run test ON-DEVICE</button><button id="runCloud">3. Run test IN CLOUD</button></p>
+<pre id="log"></pre>
+<p>Result (copy all and paste it back):</p>
+<textarea id="result" readonly></textarea>
+<script type="module" src="/src/probe.ts"></script>
+</body></html>

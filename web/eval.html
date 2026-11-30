@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/realword.svg" />
+    <title>RealWord eval - 20 seeded errors, 10 clean sentences</title>
+    <style>
+      body { font: 15px/1.5 system-ui, 'Segoe UI', sans-serif; color: #1d2a36; background: #f4efe4; margin: 0; }
+      main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+      h1 { font: 650 26px Georgia, serif; margin: 0 0 4px; }
+      h2 { font: 650 19px Georgia, serif; margin: 24px 0 8px; }
+      h3 { font: 650 16px Georgia, serif; margin: 18px 0 6px; }
+      .muted { color: #66717c; font-size: 13px; }
+      .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+      button { font: inherit; font-weight: 700; padding: 8px 14px; border-radius: 9px; border: 1.5px solid #cfc6b2; background: #fffdf8; cursor: pointer; }
+      button.primary { background: #1d2a36; color: #f4efe4; border-color: #1d2a36; }
+      button:disabled { opacity: 0.5; }
+      table { width: 100%; border-collapse: collapse; background: #fffdf8; }
+      th, td { text-align: left; vertical-align: top; padding: 7px 9px; border-bottom: 1px solid #ddd5c3; }
+      th { background: #ebe4d4; font-size: 13px; }
+      table.detail td { font-size: 13px; }
+      tr.good td:first-child { border-left: 4px solid #1d7556; }
+      tr.mid td:first-child { border-left: 4px solid #b08a2e; }
+      tr.bad td:first-child { border-left: 4px solid #c4472f; }
+      textarea { width: 100%; height: 260px; font: 12px ui-monospace, Consolas, monospace; }
+      #progress { font-weight: 700; color: #3651b8; }
+      pre { white-space: pre-wrap; background: #ebe4d4; padding: 10px; border-radius: 8px; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>RealWord eval</h1>
+      <p class="muted">
+        20 sentences with one seeded error each (12 real-word confusions, 8 phonetic misspellings) and 10 clean sentences, in a
+        care coordinator's work email. Every model configuration runs the production pipeline: code pre-filter, model
+        judgment, code verification.
+      </p>
+      <p id="env" class="muted">Loading...</p>
+      <div class="bar">
+        <button class="run primary" id="run-all">Run all</button>
+        <button class="run" id="run-a">(a) spellcheck proxy</button>
+        <button class="run" id="run-bc">(b)+(c) on-device</button>
+        <button class="run" id="run-d">(d) cloud</button>
+        <button class="run" id="run-ad">(a)+(d)</button>
+      </div>
+      <p id="progress"></p>
+      <h2>Summary</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Configuration</th>
+            <th>Recall (seeded word flagged)</th>
+            <th>Correct fix</th>
+            <th>False positives on clean</th>
+            <th>Extra flags in error sentences</th>
+            <th>Median latency</th>
+            <th>Routes (inferenceSource)</th>
+            <th>Rejected by code</th>
+          </tr>
+        </thead>
+        <tbody id="summary"></tbody>
+      </table>
+      <h2>JSON <button id="copy">Copy</button></h2>
+      <textarea id="json" readonly aria-label="Eval results JSON"></textarea>
+      <h2>Per sentence</h2>
+      <div id="detail"></div>
+      <h2>System prompt with the demo pack (configuration c)</h2>
+      <pre id="prompt"></pre>
+    </main>
+    <script type="module" src="/src/eval.ts"></script>
+  </body>
+</html>
