@@ -190,6 +190,7 @@ export function PackPanel({
   onCloudSentences,
   onRecheck,
   goCoach,
+  deviceTimeoutMs,
 }: {
   pack: PersonalPack | null;
   packOn: boolean;
@@ -202,6 +203,7 @@ export function PackPanel({
   onCloudSentences: (n: number) => void;
   onRecheck: () => void;
   goCoach: () => void;
+  deviceTimeoutMs: () => number;
 }) {
   const [sentence, setSentence] = useState(defaultSentence);
   const [busy, setBusy] = useState(false);
@@ -223,7 +225,7 @@ export function PackPanel({
         setError('No doubtful words in this sentence, so no model is asked. Try a sentence with a misspelling.');
         return;
       }
-      const opts = { nanoUsable, deviceTimeoutMs: 8000, cloudGate };
+      const opts = { nanoUsable, allowCloud: consent, deviceTimeoutMs: deviceTimeoutMs(), cloudGate };
       const a = await checkUnit([sentence], cands, { ...opts, packRules: null });
       setOff(a);
       const b = await checkUnit([sentence], cands, { ...opts, packRules: pack.rules });
@@ -252,7 +254,14 @@ export function PackPanel({
     <div className="panel">
       <div className="panel-head">
         <h2>Personal pack</h2>
-        <RouteBadge route="on_device" title="Injected into onDeviceParams.createOptions.initialPrompts" />
+        <RouteBadge
+          route={nanoUsable ? 'on_device' : 'in_cloud'}
+          title={
+            nanoUsable
+              ? 'Injected into onDeviceParams.createOptions.initialPrompts'
+              : 'No on-device AI here: the pack is used in the cloud system instruction'
+          }
+        />
       </div>
       <p className="lede">
         The pack goes into the on-device session as its system prompt (<code>initialPrompts</code>). It never leaves this browser
@@ -281,6 +290,7 @@ export function PackPanel({
         </button>
         {!canRun ? <span className="muted small">Needs on-device AI or your cloud consent.</span> : null}
       </div>
+      {!nanoUsable ? <p className="muted small">Cloud already catches these; the pack matters on-device.</p> : null}
       {error ? <p className="err">{error}</p> : null}
       <div className="versus">
         <CompareColumn title="Pack off" outcome={off} sentence={sentence} busy={busy && !off} />

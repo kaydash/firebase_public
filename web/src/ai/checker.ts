@@ -80,7 +80,7 @@ const CLOUD_SCHEMA = Schema.object({
 
 const cache = new Map<string, GenerativeModel>();
 
-function model(kind: 'hybrid' | 'cloud', packRules: string[] | null): GenerativeModel {
+function model(kind: 'hybrid' | 'device' | 'cloud', packRules: string[] | null): GenerativeModel {
   const sys = systemPrompt(packRules);
   const cloudModel = appConfig().cloudModel;
   const key = `${kind}|${cloudModel}|${sys}`;
@@ -90,7 +90,12 @@ function model(kind: 'hybrid' | 'cloud', packRules: string[] | null): Generative
   m = getGenerativeModel(
     ai,
     {
-      mode: kind === 'hybrid' ? InferenceMode.PREFER_ON_DEVICE : InferenceMode.ONLY_IN_CLOUD,
+      mode:
+        kind === 'hybrid'
+          ? InferenceMode.PREFER_ON_DEVICE
+          : kind === 'device'
+            ? InferenceMode.ONLY_ON_DEVICE
+            : InferenceMode.ONLY_IN_CLOUD,
       onDeviceParams: {
         createOptions: {
           expectedInputs: [{ type: 'text', languages: ['en'] }],
@@ -139,6 +144,21 @@ export interface CheckOptions {
   cloudGate: () => Promise<void>;
   /** Called while waiting after a 429, with the remaining ms. */
   onRetryWait?: (ms: number) => void;
+  /**
+   * May a sentence go to the cloud? False until the user agrees. With Nano and no consent,
+   * checks use ONLY_ON_DEVICE and a failure throws DeviceCheckError instead of falling back.
+   */
+  allowCloud: boolean;
+}
+
+/** An on-device check failed or timed out and the user has not allowed the cloud. */
+export class DeviceCheckError extends Error {
+  readonly timedOut: boolean;
+  constructor(message: string, timedOut: boolean) {
+    super(message);
+    this.name = 'DeviceCheckError';
+    this.timedOut = timedOut;
+  }
 }
 
 async function cloudCall(prompt: string, opts: CheckOptions): Promise<{ text: string; ms: number }> {
@@ -168,9 +188,10 @@ export async function checkUnit(sentences: string[], cands: Candidate[], opts: C
   if (opts.nanoUsable) {
     const controller = new AbortController();
     const t0 = performance.now();
+    const kind = opts.allowCloud ? 'hybrid' : 'device';
     try {
       const r = await withTimeout(
-        model('hybrid', opts.packRules).generateContent(promptText, { signal: controller.signal }),
+        model(kind, opts.packRules).generateContent(promptText, { signal: controller.signal }),
         opts.deviceTimeoutMs,
         () => controller.abort(),
       );
@@ -181,7 +202,7 @@ export async function checkUnit(sentences: string[], cands: Candidate[], opts: C
         ...v,
         route,
         ms,
-        reason: route === 'on_device' ? 'Gemini Nano in Chrome' : 'SDK chose cloud (model not ready)',
+        reason: route === 'on_device' ? 'Gemini Nano in Chrome' : 'SDK chose cloud (model not ready, cloud allowed)',
         promptText,
       };
     } catch (e) {
@@ -189,11 +210,13 @@ export async function checkUnit(sentences: string[], cands: Candidate[], opts: C
       const reason = timedOut
         ? `on-device took over ${Math.round(opts.deviceTimeoutMs / 1000)} s`
         : `on-device failed: ${String((e as Error)?.message ?? e).slice(0, 60)}`;
+      if (!opts.allowCloud) throw new DeviceCheckError(reason, timedOut);
       const c = await cloudCall(promptText, opts);
-      return { ...verify(c.text, cands, sentences), route: 'in_cloud', ms: c.ms, reason, promptText };
+      return { ...verify(c.text, cands, sentences), route: 'in_cloud', ms: c.ms, reason: `${reason}, cloud allowed`, promptText };
     }
   }
 
+  if (!opts.allowCloud) throw new DeviceCheckError('no on-device AI and no consent for the cloud', false);
   const c = await cloudCall(promptText, opts);
   return {
     ...verify(c.text, cands, sentences),

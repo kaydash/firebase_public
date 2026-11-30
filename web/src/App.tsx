@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import './App.css';
 import { appCheckProviderLabel, appConfig, loadRemoteConfig, type AppConfig } from './firebase';
 import { nanoAvailability, type NanoAvailability } from './ai/nanoStatus';
-import { checkUnit, deviceModelForDownload } from './ai/checker';
+import { checkUnit, DeviceCheckError, deviceModelForDownload } from './ai/checker';
 import { prefilter, type Candidate, type VerifiedError } from './lib/check';
 import { splitSentences, matchCase, wordCount } from './lib/text';
 import { loadWordlist } from './lib/wordlist';
@@ -16,7 +16,7 @@ import { CoachPanel, PackPanel, QuotaPanel, LogPanel } from './components/Panels
 import { DEMO_CHUNKS, DEMO_DICTIONARY, DEMO_DRAFT, DEMO_SUBJECT, DEMO_TO, PACK_SENTENCE, demoPairs, isDemo } from './demo';
 import { runAutoplay, type AutoplayApi } from './autoplay';
 
-export type ResultStatus = 'queued' | 'pending' | 'done' | 'skipped' | 'error' | 'needs-consent';
+export type ResultStatus = 'queued' | 'pending' | 'done' | 'skipped' | 'error' | 'needs-consent' | 'device-failed';
 
 export interface SentenceResult {
   status: ResultStatus;
@@ -113,7 +113,7 @@ export default function App() {
     loadWordlist().then((n) => {
       setWordsLoaded(n);
     });
-    nanoAvailability(8000).then((a) => setNano(a));
+    nanoAvailability(isDemo ? 3000 : 8000).then((a) => setNano(a));
   }, []);
 
   useEffect(() => {
@@ -141,7 +141,7 @@ export default function App() {
   }, []);
 
   const processUnit = useCallback(
-    async (sentences: string[], cands: Candidate[], triggeredAt: number) => {
+    async (sentences: string[], cands: Candidate[], triggeredAt: number, forceCloud = false) => {
       for (const s of sentences) {
         const r = results.current.get(s);
         if (r) r.status = 'pending';
@@ -149,7 +149,8 @@ export default function App() {
       bump();
       try {
         const out = await checkUnit(sentences, cands, {
-          nanoUsable: nanoUsableRef.current,
+          nanoUsable: forceCloud ? false : nanoUsableRef.current,
+          allowCloud: forceCloud || consentRef.current,
           packRules: packRef.current,
           deviceTimeoutMs: deviceWarm.current ? DEVICE_TIMEOUT_MS : FIRST_DEVICE_TIMEOUT_MS,
           cloudGate,
@@ -189,10 +190,11 @@ export default function App() {
         if (out.rejected.length) console.info('[RealWord] verification rejected', out.rejected);
       } catch (e) {
         const msg = String((e as Error)?.message ?? e).slice(0, 140);
-        console.warn('[RealWord] check failed', e);
+        const deviceFailed = e instanceof DeviceCheckError;
+        if (!deviceFailed) console.warn('[RealWord] check failed', e);
         sentences.forEach((s, i) => {
           results.current.set(s, {
-            status: 'error',
+            status: deviceFailed ? 'device-failed' : 'error',
             candidates: cands.filter((c) => c.sentence === i),
             errors: [],
             dismissed: [],
@@ -200,7 +202,15 @@ export default function App() {
             at: Date.now(),
           });
         });
-        addLog({ at: Date.now(), sentences, route: 'error', reason: msg, candidates: cands.length, found: 0, rejected: 0 });
+        addLog({
+          at: Date.now(),
+          sentences,
+          route: 'error',
+          reason: deviceFailed ? `Couldn't check on device (${msg}); nothing sent` : msg,
+          candidates: cands.length,
+          found: 0,
+          rejected: 0,
+        });
       } finally {
         setGateWait(0);
         bump();
@@ -210,9 +220,9 @@ export default function App() {
   );
 
   const enqueue = useCallback(
-    (sentences: string[], cands: Candidate[]) => {
+    (sentences: string[], cands: Candidate[], forceCloud = false) => {
       const at = Date.now();
-      queue.current = queue.current.then(() => processUnit(sentences, cands, at)).catch(() => undefined);
+      queue.current = queue.current.then(() => processUnit(sentences, cands, at, forceCloud)).catch(() => undefined);
     },
     [processUnit],
   );
@@ -307,6 +317,7 @@ export default function App() {
     if (r && (r.status === 'pending' || r.status === 'queued')) return acc === null ? r.at : Math.min(acc, r.at);
     return acc;
   }, null);
+  const failed = sentences.filter((s) => results.current.get(s.text)?.status === 'device-failed').map((s) => s.text);
   const pendingCount = sentences.filter((s) => {
     const st = results.current.get(s.text)?.status;
     return st === 'pending' || st === 'queued';
@@ -380,6 +391,14 @@ export default function App() {
     setConsent(true);
   };
 
+  /** One-click cloud check for a sentence the device could not check (counts in the cloud counter). */
+  const checkInCloud = (sentKey: string) => {
+    const cands = prefilter([sentKey], new Set(dictRef.current));
+    results.current.set(sentKey, { status: 'queued', candidates: cands, errors: [], dismissed: [], at: Date.now() });
+    bump();
+    enqueue([sentKey], cands, true);
+  };
+
   const enableDevice = async () => {
     setDownloadPct(0);
     try {
@@ -388,7 +407,7 @@ export default function App() {
       setNano(a);
     } catch (e) {
       console.warn('[RealWord] on-device download failed', e);
-      setNano('unavailable');
+      setNano(await nanoAvailability(8000)); // keep the real state so the button can be retried
     } finally {
       setDownloadPct(null);
     }
@@ -464,6 +483,7 @@ export default function App() {
     },
     typeChar: (ch: string) => handleText(textRef.current + ch, ch),
     needsConsent: () => !nanoUsableRef.current && !consentRef.current,
+    engineReady: () => nano !== 'checking',
     giveConsent,
     resultFor: (sentence: string) => results.current.get(sentence),
     issues: () => issues.map((i) => ({ sentKey: i.sentKey, err: i.err })),
@@ -567,9 +587,16 @@ export default function App() {
       <section className="how" aria-label="How RealWord works">
         <div className="how-step">
           <b>1</b>
-          <span>
-            Write. Each sentence is checked when you pause, <em className="t-device">on your device</em>.
-          </span>
+          {nanoUsable || nano === 'checking' ? (
+            <span>
+              Write. Each sentence is checked when you pause, <em className="t-device">on your device</em>.
+            </span>
+          ) : (
+            <span>
+              Write. Each sentence is checked when you pause, <em className="t-cloud">in the cloud with your OK</em> (no on-device AI
+              here).
+            </span>
+          )}
         </div>
         <div className="how-step">
           <b>2</b>
@@ -582,6 +609,28 @@ export default function App() {
           </span>
         </div>
       </section>
+
+      {nano === 'checking' ? (
+        <div className="banner checking" role="status" aria-label="On-device AI status">
+          <div>
+            <strong>
+              <span className="spinner" aria-hidden="true" /> Checking for on-device AI...
+            </strong>
+            <div className="banner-sub">RealWord looks for Gemini Nano in this Chrome before anything is checked.</div>
+          </div>
+        </div>
+      ) : nanoUsable ? (
+        <div className="banner device" role="region" aria-label="On-device AI status">
+          <div>
+            <strong>On-device AI is ready: Gemini Nano in this Chrome.</strong> Sentences are checked here and stay on this device.
+            <div className="banner-sub">
+              {consent
+                ? 'You allowed the cloud as a fallback if an on-device check fails.'
+                : 'If an on-device check fails, nothing is sent: you choose whether to check that sentence in the cloud.'}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {!nanoUsable && nano !== 'checking' && !consent ? (
         <div className="banner" role="region" aria-label="On-device AI status">
@@ -676,6 +725,20 @@ export default function App() {
                 textareaRef={textareaRef}
                 card={card}
               />
+              {failed.length ? (
+                <div className="failed" role="status">
+                  {failed.map((f) => (
+                    <div className="failed-row" key={f}>
+                      <span>
+                        <b>Couldn't check on device:</b> "{f.length > 60 ? `${f.slice(0, 60)}...` : f}" Nothing was sent.
+                      </span>
+                      <button className="btn small" onClick={() => checkInCloud(f)}>
+                        Check in cloud
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
               {issues.length ? (
                 <div className="issues" aria-label="Words to look at">
                   {issues.map((i) => (
@@ -762,6 +825,7 @@ export default function App() {
                 defaultSentence={PACK_SENTENCE}
                 onCloudSentences={(n) => setSentToCloud((x) => x + n)}
                 onRecheck={recheckAll}
+                deviceTimeoutMs={() => (deviceWarm.current ? DEVICE_TIMEOUT_MS : FIRST_DEVICE_TIMEOUT_MS)}
                 goCoach={() => setTab('coach')}
               />
             ) : null}

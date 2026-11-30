@@ -12,6 +12,7 @@ export interface AutoplayApi {
   clearText: () => void;
   typeChar: (ch: string) => void;
   needsConsent: () => boolean;
+  engineReady: () => boolean;
   giveConsent: () => void;
   resultFor: (sentence: string) => SentenceResult | undefined;
   issues: () => { sentKey: string; err: VerifiedError }[];
@@ -97,6 +98,7 @@ export async function runAutoplay(get: () => AutoplayApi): Promise<void> {
   a().setShowNative(true);
   a().clearText();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  await until(() => a().engineReady(), 10_000);
   const noDevice = a().needsConsent();
   step('intro');
   a().setCaption(

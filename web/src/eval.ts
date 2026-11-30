@@ -2,7 +2,7 @@
 // (code pre-filter -> model judgment via checkUnit -> code verification) per configuration.
 import { appCheckProviderLabel, appConfig, loadRemoteConfig } from './firebase';
 import { nanoAvailability, type NanoAvailability } from './ai/nanoStatus';
-import { checkUnit, systemPrompt } from './ai/checker';
+import { checkUnit, DeviceCheckError, systemPrompt } from './ai/checker';
 import { prefilter } from './lib/check';
 import { normalizeWord } from './lib/confusables';
 import { TokenBucket } from './lib/rate';
@@ -21,7 +21,7 @@ interface Flag {
 interface ItemResult {
   id: string;
   kind: SeededItem['kind'];
-  route: 'on_device' | 'in_cloud' | 'code' | 'error';
+  route: 'on_device' | 'in_cloud' | 'code' | 'error' | 'device_timeout' | 'device_failed';
   ms: number | null;
   candidates: string[];
   flags: Flag[];
@@ -54,6 +54,11 @@ interface ConfigReport {
     routes: Record<string, number>;
     rejectedByCode: number;
     http429Retries?: number;
+    onDeviceMedianLatencyMs?: number | null;
+    deviceTimeouts?: number;
+    deviceFailures?: number;
+    inCloudCount?: number;
+    deviceOnlyAssertion?: 'pass: in_cloud = 0' | 'FAIL: some checks ran in the cloud';
   };
   items: ItemResult[];
 }
@@ -164,6 +169,8 @@ async function runModelConfig(config: ConfigId): Promise<ConfigReport> {
           packRules,
           deviceTimeoutMs: warm ? 8000 : 15000,
           cloudGate,
+          // Device configurations use ONLY_ON_DEVICE: no cloud fallback, a timeout counts as a miss.
+          allowCloud: !device,
           // Called with 0 once at the end of each 429 back-off wait.
           onRetryWait: (ms) => {
             if (ms === 0) http429.set(config, (http429.get(config) ?? 0) + 1);
@@ -184,10 +191,11 @@ async function runModelConfig(config: ConfigId): Promise<ConfigReport> {
           ...score(item, flags),
         };
       } catch (e) {
+        const dev = e instanceof DeviceCheckError;
         res = {
           id: item.id,
           kind: item.kind,
-          route: 'error',
+          route: dev ? (e.timedOut ? 'device_timeout' : 'device_failed') : 'error',
           ms: null,
           candidates: cands.map((c) => c.text),
           flags: [],
@@ -201,7 +209,20 @@ async function runModelConfig(config: ConfigId): Promise<ConfigReport> {
     render();
   }
   report.status = report.items.some((i) => i.route === 'error') ? 'failed' : 'done';
-  report.summary = { ...summarize(report.items)!, http429Retries: http429.get(config) ?? 0 };
+  // Timeouts and on-device failures are misses, not run failures.
+  const base = summarize(report.items)!;
+  report.summary = { ...base, http429Retries: http429.get(config) ?? 0 };
+  if (device) {
+    const inCloud = report.items.filter((i) => i.route === 'in_cloud').length;
+    report.summary = {
+      ...report.summary,
+      onDeviceMedianLatencyMs: median(report.items.filter((i) => i.route === 'on_device').map((i) => i.ms!)),
+      deviceTimeouts: report.items.filter((i) => i.route === 'device_timeout').length,
+      deviceFailures: report.items.filter((i) => i.route === 'device_failed').length,
+      inCloudCount: inCloud,
+      deviceOnlyAssertion: inCloud === 0 ? 'pass: in_cloud = 0' : 'FAIL: some checks ran in the cloud',
+    };
+  }
   return report;
 }
 
@@ -234,6 +255,7 @@ function buildJson() {
         'spellcheck_proxy flags every word outside the wordlist; it has no suggestions, so correctFix is always false',
         'sentences with no pre-filter candidates make no model call (route "code")',
         'P02 (medicashun) also appears as an example in the demo pack',
+        'device configurations use InferenceMode.ONLY_ON_DEVICE with no cloud fallback; a timeout (15 s first call, 8 s after) or failure counts as a miss; deviceOnlyAssertion checks in_cloud = 0',
         'latency is per successful model attempt; waits for the client rate limit (12/min) and HTTP 429 back-off are excluded and counted in http429Retries',
       ],
     },
@@ -256,7 +278,11 @@ function render() {
       <td>${s!.correctFix}/${s!.errorItems} (${pct(s!.correctFixRate)})</td>
       <td>${s!.cleanSentencesWithFalsePositive}/${s!.cleanItems} sentences<br><span class="muted">${s!.falsePositivesOnClean} flags</span></td>
       <td>${s!.extraFlagsOnErrorItems}</td>
-      <td>${s!.medianLatencyMs === null ? '-' : `${s!.medianLatencyMs} ms`}<br><span class="muted">${s!.modelCalls} model calls</span></td>
+      <td>${s!.medianLatencyMs === null ? '-' : `${s!.medianLatencyMs} ms`}<br><span class="muted">${s!.modelCalls} model calls${
+        s!.deviceOnlyAssertion
+          ? `<br>on-device median ${s!.onDeviceMedianLatencyMs ?? '-'} ms<br>timeouts ${s!.deviceTimeouts}, failures ${s!.deviceFailures}<br>${s!.deviceOnlyAssertion}`
+          : ''
+      }</span></td>
       <td>${Object.entries(s!.routes).map(([k, v]) => `${k}: ${v}`).join('<br>')}</td>
       <td>${s!.rejectedByCode}</td></tr>`;
   });
