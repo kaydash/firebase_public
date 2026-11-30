@@ -48,7 +48,7 @@ export interface LogEntry {
 export type Tab = 'coach' | 'pack' | 'quota' | 'log';
 
 const DEVICE_TIMEOUT_MS = 8000;
-const FIRST_DEVICE_TIMEOUT_MS = 15000; // the first on-device call also loads the model
+const FIRST_DEVICE_TIMEOUT_MS = 30000; // the first on-device call also loads the model
 
 function initialText(): string {
   return isDemo ? DEMO_DRAFT : '';
@@ -188,6 +188,7 @@ export default function App() {
           promptText: out.promptText,
         });
         if (out.rejected.length) console.info('[RealWord] verification rejected', out.rejected);
+        if (out.confirmRejected.length) console.info('[RealWord] on-device confirm dropped', out.confirmRejected);
       } catch (e) {
         const msg = String((e as Error)?.message ?? e).slice(0, 140);
         const deviceFailed = e instanceof DeviceCheckError;

@@ -59,7 +59,20 @@ function model(mode: InferenceMode) {
   });
 }
 
+let busy = false;
+const runButtons = () => ['download', 'runDevice', 'runCloud'].map((id) => $(id) as HTMLButtonElement);
+
 async function runBattery(mode: InferenceMode) {
+  if (busy) return;
+  busy = true;
+  runButtons().forEach((b) => { b.disabled = true; });
+  try { await runBatteryInner(mode); } finally {
+    busy = false;
+    runButtons().forEach((b) => { b.disabled = false; });
+  }
+}
+
+async function runBatteryInner(mode: InferenceMode) {
   const m = model(mode);
   let correct = 0;
   const lat: number[] = [];

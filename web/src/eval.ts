@@ -29,6 +29,8 @@ interface ItemResult {
   correctFix: boolean | null; // flagged with the intended word
   falsePositives: number; // flags on anything other than the seeded word
   rejectedByCode: number;
+  rejectedByConfirm: number; // on-device sound-alike flags dropped by the on-device A/B confirmation
+  droppedByConfirm?: string[]; // "wrong -> suggestion: reason"
   reason?: string;
 }
 
@@ -53,6 +55,7 @@ interface ConfigReport {
     medianLatencyMs: number | null;
     routes: Record<string, number>;
     rejectedByCode: number;
+    rejectedByConfirm: number;
     http429Retries?: number;
     onDeviceMedianLatencyMs?: number | null;
     deviceTimeouts?: number;
@@ -120,6 +123,7 @@ function summarize(items: ItemResult[]): ConfigReport['summary'] {
     medianLatencyMs: median(lat),
     routes,
     rejectedByCode: items.reduce((n, i) => n + i.rejectedByCode, 0),
+    rejectedByConfirm: items.reduce((n, i) => n + i.rejectedByConfirm, 0),
   };
 }
 
@@ -130,7 +134,7 @@ function runSpellcheckProxy(): ConfigReport {
       .filter((t) => !isKnownWord(t.text))
       .map((t) => ({ wrong: t.text, suggestion: null }));
     const sc = score(item, flags);
-    return { id: item.id, kind: item.kind, route: 'code', ms: 0, candidates: [], flags, rejectedByCode: 0, ...sc };
+    return { id: item.id, kind: item.kind, route: 'code', ms: 0, candidates: [], flags, rejectedByCode: 0, rejectedByConfirm: 0, ...sc };
   });
   return { config: 'spellcheck_proxy', label: LABELS.spellcheck_proxy, status: 'done', items, summary: summarize(items) };
 }
@@ -161,13 +165,23 @@ async function runModelConfig(config: ConfigId): Promise<ConfigReport> {
     const cands = prefilter([item.sentence], dict);
     let res: ItemResult;
     if (!cands.length) {
-      res = { id: item.id, kind: item.kind, route: 'code', ms: null, candidates: [], flags: [], rejectedByCode: 0, ...score(item, []) };
+      res = {
+        id: item.id,
+        kind: item.kind,
+        route: 'code',
+        ms: null,
+        candidates: [],
+        flags: [],
+        rejectedByCode: 0,
+        rejectedByConfirm: 0,
+        ...score(item, []),
+      };
     } else {
       try {
         const out = await checkUnit([item.sentence], cands, {
           nanoUsable: device,
           packRules,
-          deviceTimeoutMs: warm ? 8000 : 15000,
+          deviceTimeoutMs: warm ? 8000 : 30000,
           cloudGate,
           // Device configurations use ONLY_ON_DEVICE: no cloud fallback, a timeout counts as a miss.
           allowCloud: !device,
@@ -187,6 +201,11 @@ async function runModelConfig(config: ConfigId): Promise<ConfigReport> {
           candidates: cands.map((c) => c.text),
           flags,
           rejectedByCode: out.rejected.length,
+          rejectedByConfirm: out.rejectedByConfirm,
+          droppedByConfirm: out.confirmRejected.map((r) => {
+            const e = r.raw as { wrong?: string; suggestion?: string };
+            return `${e.wrong} -> ${e.suggestion}: ${r.reason}`;
+          }),
           reason: out.reason,
           ...score(item, flags),
         };
@@ -200,6 +219,7 @@ async function runModelConfig(config: ConfigId): Promise<ConfigReport> {
           candidates: cands.map((c) => c.text),
           flags: [],
           rejectedByCode: 0,
+          rejectedByConfirm: 0,
           reason: String((e as Error).message ?? e).slice(0, 200),
           ...score(item, []),
         };
@@ -255,7 +275,8 @@ function buildJson() {
         'spellcheck_proxy flags every word outside the wordlist; it has no suggestions, so correctFix is always false',
         'sentences with no pre-filter candidates make no model call (route "code")',
         'P02 (medicashun) also appears as an example in the demo pack',
-        'device configurations use InferenceMode.ONLY_ON_DEVICE with no cloud fallback; a timeout (15 s first call, 8 s after) or failure counts as a miss; deviceOnlyAssertion checks in_cloud = 0',
+        'device configurations use InferenceMode.ONLY_ON_DEVICE with no cloud fallback; a timeout (30 s until the first device answer, 8 s after) or failure counts as a miss; deviceOnlyAssertion checks in_cloud = 0',
+        'on-device results only: each flag on a sound-alike (confusable) word is re-asked on device (ONLY_ON_DEVICE) as a forced choice between the original and corrected sentence, twice with the order swapped; the flag stays only when both answers pick the corrected sentence, and any failure, timeout or unclear answer drops it; rejectedByConfirm counts these drops and ms includes the confirmation calls; cloud results and non-word flags skip this step',
         'latency is per successful model attempt; waits for the client rate limit (12/min) and HTTP 429 back-off are excluded and counted in http429Retries',
       ],
     },
@@ -284,7 +305,7 @@ function render() {
           : ''
       }</span></td>
       <td>${Object.entries(s!.routes).map(([k, v]) => `${k}: ${v}`).join('<br>')}</td>
-      <td>${s!.rejectedByCode}</td></tr>`;
+      <td>${s!.rejectedByCode}<br><span class="muted">device confirm ${s!.rejectedByConfirm ?? 0}</span></td></tr>`;
   });
   $('summary').innerHTML = rows.join('');
 

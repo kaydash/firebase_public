@@ -159,8 +159,8 @@ export function verify(
     }
     if (cand.kind === 'confusable') {
       const info = confusableInfo(cand.text);
-      // A confusable may only be swapped for a listed partner, unless the model fixes a typo.
-      if (info && !info.alternatives.includes(sLower) && !isKnownWord(sLower)) {
+      // A confusable may only be swapped for one of its listed partners (form -> from, never form -> prescription).
+      if (info && !info.alternatives.includes(sLower)) {
         rejected.push({ reason: 'suggestion not a known partner', raw: item });
         continue;
       }
