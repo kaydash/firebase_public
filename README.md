@@ -8,8 +8,8 @@ RealWord checks each sentence with Gemini Nano on your device as you pause, and 
 
 - Live demo (no login): https://buildhybridai-2026-app.web.app/?demo=1
 - Source code: https://github.com/kaydash/firebase_public (Apache-2.0)
-- Demo video: {{YOUTUBE_URL}}
-- Devpost: {{DEVPOST_URL}}
+- Demo video: https://youtu.be/i337vwF7RTc
+- Devpost: https://devpost.com/software/realword-catch-the-spelling-errors-spellcheck-misses
 - Built for #BuildHybridAI 2026 with **Firebase AI Logic** hybrid inference (Web, Chrome).
 
 ## Why

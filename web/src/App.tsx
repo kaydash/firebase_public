@@ -192,7 +192,7 @@ export default function App() {
       } catch (e) {
         const msg = String((e as Error)?.message ?? e).slice(0, 140);
         const deviceFailed = e instanceof DeviceCheckError;
-        if (!deviceFailed) console.warn('[RealWord] check failed', e);
+        console.warn(deviceFailed ? '[RealWord] on-device check failed' : '[RealWord] check failed', msg);
         sentences.forEach((s, i) => {
           results.current.set(s, {
             status: deviceFailed ? 'device-failed' : 'error',
@@ -485,6 +485,23 @@ export default function App() {
     typeChar: (ch: string) => handleText(textRef.current + ch, ch),
     needsConsent: () => !nanoUsableRef.current && !consentRef.current,
     engineReady: () => nano !== 'checking',
+    warmUp: async () => {
+      // One off-screen on-device check with the same options, so the first visible check is not the first call.
+      if (!nanoUsableRef.current) return;
+      const w = ['Please send the notes to the office.'];
+      try {
+        const out = await checkUnit(w, prefilter(w, new Set(dictRef.current)), {
+          nanoUsable: true,
+          allowCloud: false,
+          packRules: packRef.current,
+          deviceTimeoutMs: FIRST_DEVICE_TIMEOUT_MS,
+          cloudGate,
+        });
+        if (out.route === 'on_device') deviceWarm.current = true;
+      } catch (e) {
+        console.warn('[RealWord] warm-up failed', String((e as Error)?.message ?? e));
+      }
+    },
     giveConsent,
     resultFor: (sentence: string) => results.current.get(sentence),
     issues: () => issues.map((i) => ({ sentKey: i.sentKey, err: i.err })),

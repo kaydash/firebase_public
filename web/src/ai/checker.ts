@@ -306,7 +306,30 @@ async function cloudCall(prompt: string, opts: CheckOptions): Promise<{ text: st
   }
 }
 
-export async function checkUnit(sentences: string[], cands: Candidate[], opts: CheckOptions): Promise<CheckOutcome> {
+// Chrome ran concurrent on-device sessions slowly (timeouts) or crashed. All checks that may use the
+// device run one at a time; each timeout starts only when that check gets its turn.
+let deviceChain: Promise<unknown> = Promise.resolve();
+function deviceExclusive<T>(fn: () => Promise<T>): Promise<T> {
+  const run = deviceChain.then(fn, fn);
+  deviceChain = run.catch(() => undefined);
+  return run;
+}
+
+export function checkUnit(sentences: string[], cands: Candidate[], opts: CheckOptions): Promise<CheckOutcome> {
+  if (!opts.nanoUsable) return checkUnitNow(sentences, cands, opts);
+  return deviceExclusive(async () => {
+    try {
+      return await checkUnitNow(sentences, cands, opts);
+    } catch (e) {
+      // A fresh Chrome session sometimes fails once (seen on the first check after load). Retry once.
+      if (!(e instanceof DeviceCheckError) || e.timedOut) throw e;
+      console.warn('[RealWord] on-device check failed, retrying once:', e.message);
+      return checkUnitNow(sentences, cands, opts);
+    }
+  });
+}
+
+async function checkUnitNow(sentences: string[], cands: Candidate[], opts: CheckOptions): Promise<CheckOutcome> {
   const promptText = buildPrompt(sentences, cands);
 
   if (opts.nanoUsable) {

@@ -13,6 +13,7 @@ export interface AutoplayApi {
   typeChar: (ch: string) => void;
   needsConsent: () => boolean;
   engineReady: () => boolean;
+  warmUp: () => Promise<void>;
   giveConsent: () => void;
   resultFor: (sentence: string) => SentenceResult | undefined;
   issues: () => { sentKey: string; err: VerifiedError }[];
@@ -107,7 +108,7 @@ export async function runAutoplay(get: () => AutoplayApi): Promise<void> {
       : 'Maya has dyslexia. Left: ordinary spellcheck. Right: RealWord, running Gemini Nano on her laptop.',
   );
   if (noDevice) click('.banner .btn.primary');
-  await wait(900);
+  await Promise.all([wait(900), a().warmUp()]);
 
   step('type_form_quite');
   await type(greet + sForm);
